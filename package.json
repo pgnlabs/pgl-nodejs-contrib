@@ -3,6 +3,7 @@
   "version": "0.1-alpha",
   "license": "AGPL-3.0-only",
   "author": "PGN Labs <tech@pgnlabsbr.net>",
+  "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/pgnlabs/pgl-nodejs-contrib"
