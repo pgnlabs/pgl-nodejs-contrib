@@ -1,0 +1,51 @@
+{
+  "name": "@pgnlabs/crypto",
+  "version": "0.1-alpha",
+  "license": "AGPL-3.0-only",
+  "author": "PGN Labs <tech@pgnlabsbr.net>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pgnlabs/pgl-nodejs-contrib"
+  },
+  "engines": {
+    "node": "^22.13.0 || >=23.5.0"
+  },
+  "scripts": {
+    "transpile-typescript": "tsc -p ./tsconfig.json",
+    "remove-test-file": "rm -rf ./dist/test.js && rm -rf ./dist/test.d.ts",
+    "test:node": "node --test",
+    "run:test-file": "yarn transpile-typescript && clear && node ./dist/test.js"
+  },
+  "devDependencies": {
+    "@babel/cli": "^8.0.4",
+    "@babel/core": "^8.0.1",
+    "@babel/node": "^8.0.1",
+    "@babel/plugin-transform-class-properties": "^8.0.1",
+    "@babel/plugin-transform-private-methods": "^8.0.1",
+    "@babel/plugin-transform-typescript": "^8.0.1",
+    "@babel/preset-env": "^8.0.2",
+    "@babel/preset-typescript": "^8.0.1",
+    "@eslint/js": "^10.0.1",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.1.2",
+    "@types/pg": "^8.23.1",
+    "eslint": "^10.8.0",
+    "globals": "^17.8.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.65.0"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "ipaddr.js": "^2.5.0",
+    "is-in-subnet": "^4.0.1",
+    "multer": "^2.5.0",
+    "openpgp": "^6.3.3",
+    "pg": "^8.23.1"
+  }
+}
