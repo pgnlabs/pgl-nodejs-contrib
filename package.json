@@ -1,10 +1,11 @@
 {
   "name": "@pgnlabs/contrib",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "AGPL-3.0-only",
   "private": false,
   "author": "PGN Labs <tech@pgnlabsbr.net>",
   "type": "module",
+  "main": "index.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/pgnlabs/pgl-nodejs-contrib"
@@ -28,6 +29,7 @@
     "@babel/preset-env": "^8.0.2",
     "@babel/preset-typescript": "^8.0.1",
     "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
     "eslint": "^10.8.0",
     "globals": "^17.8.0",
     "typescript": "~5.9.3",
