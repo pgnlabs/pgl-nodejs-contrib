@@ -26,13 +26,6 @@ export class BinaryTextWire {
       throw new Exception(`Expected a serialized text ${fmtObj("text", text)}`, {
         code: "ER_INVALID_TYPE",
         group: "VALIDATION",
-        sourceLocation: {
-          filename: "wire.ts",
-          parentPath: "core/protocol/binary/",
-          kind: "method",
-          objectName: "BinaryTextWite",
-          magicObjectCode: "BinaryTextWite.deserialize(sync)",
-        },
       });
     }
 
@@ -42,13 +35,6 @@ export class BinaryTextWire {
       throw new Exception(`Expected a serialized text ${fmtObj("text", text)}`, {
         code: "ER_INVALID_TYPE",
         group: "VALIDATION",
-        sourceLocation: {
-          filename: "wire.ts",
-          parentPath: "core/protocol/binary/",
-          kind: "method",
-          objectName: "BinaryTextWite",
-          magicObjectCode: "BinaryTextWite.deserialize(sync)",
-        },
       });
     }
 
@@ -65,13 +51,6 @@ export class BinaryTextWire {
           throw new Exception("Invalid base-64 data", {
             code: "ER_INVALID_TYPE",
             group: "VALIDATION",
-            sourceLocation: {
-              filename: "wire.ts",
-              parentPath: "core/protocol/binary/",
-              kind: "method",
-              objectName: "BinaryTextWite",
-              magicObjectCode: "BinaryTextWite.deserialize(sync)",
-            },
           });
         }
 
@@ -82,13 +61,6 @@ export class BinaryTextWire {
         throw new Exception(`Invalid serialized text tag "${tag}"`, {
           code: "ER_INVALID_TYPE",
           group: "VALIDATION",
-          sourceLocation: {
-            filename: "wire.ts",
-            parentPath: "core/protocol/binary/",
-            kind: "method",
-            objectName: "BinaryTextWite",
-            magicObjectCode: "BinaryTextWite.deserialize(sync)",
-          },
         });
     }
   }

@@ -12,7 +12,7 @@
 import { buffer, memref, zeroBuffer } from "./common.js";
 import { DisposedException } from "../../errors/disposed.exception.js";
 import { Exception } from "../../errors/exception.js";
-import { type IDisposable } from "../../disposable.js";
+import { type IDisposable } from "../../common/disposable.js";
 
 
 const maxRandomQuota = 65536;

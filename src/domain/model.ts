@@ -1,14 +1,10 @@
 // Copyright (c) 2026 PGN Labs. All rights reserved.
 
 import type { Dict, JsonValue } from "../common/types.js";
-import { createLocationObj, createLocationPaths } from "../errors/common.js";
 import { DisposedException } from "../errors/disposed.exception.js";
 import { Entity } from "./entity.js";
 import { Exception } from "../errors/exception.js";
-import { type IDisposable } from "../disposable.js";
-
-
-const errorLoc = createLocationPaths("domain/model.ts");
+import { type IDisposable } from "../common/disposable.js";
 
 
 export interface IState {
@@ -103,10 +99,6 @@ export abstract class Model<
         throw new Exception(`Unknown or implemented cache strategy "${strategy}"`, {
           code: "ER_INVALID_ARGUMENT",
           group: "RUNTIME",
-          sourceLocation: {
-            ...createLocationObj("method", "Model._getCache(sync)"),
-            ...errorLoc,
-          },
         });
     }
   }
@@ -149,22 +141,13 @@ export abstract class Model<
       throw new Exception(`Cannot (set) or (override) protected state key "${key}"`, {
         code: "ER_OP_NOT_ALLOWED",
         group: "RUNTIME",
-        sourceLocation: {
-          ...createLocationObj("method", "Model._checkStateKey(sync)"),
-          ...errorLoc,
-        },
       });
     }
   }
 
   protected _checkDisposed(): void {
     if(this._state.disposed) {
-      throw new DisposedException("Model", {
-        sourceLocation: {
-          ...createLocationObj("method", "Model._checkDisposed(sync)"),
-          ...errorLoc,
-        },
-      });
+      throw new DisposedException("Model");
     }
   }
 }

@@ -5,7 +5,7 @@ import { type BinaryLike } from "node:crypto";
 import { BinaryTextWire } from "./wire.js";
 import { DisposedException } from "../../errors/disposed.exception.js";
 import { Exception } from "../../errors/exception.js";
-import { type IDisposable } from "../../disposable.js";
+import { type IDisposable } from "../../common/disposable.js";
 import { protoInt64 } from "../../vendor/protobuf/proto-int64.js";
 
 
@@ -94,13 +94,6 @@ export class BinaryWriter implements IWriter, IDisposable {
       throw new Exception("Invalid state: fork stack empty", {
         code: "ER_INVALID_STATE",
         group: "RUNTIME",
-        sourceLocation: {
-          filename: "writer.ts",
-          parentPath: "core/protocol/binary/",
-          kind: "method",
-          objectName: "BinaryWriter",
-          magicObjectCode: "BinaryWriter.join(sync)",
-        },
       });
     }
 
@@ -307,28 +300,13 @@ export class BinaryWriter implements IWriter, IDisposable {
       throw new Exception(`Cannot write chunk (${this.#byteLength + requiredLen} bytes): attempt to access memory outside buffer bounds`, {
         code: "ER_OUT_OF_BOUNDS",
         group: "RUNTIME",
-        sourceLocation: {
-          filename: "writer.ts",
-          parentPath: "core/protocol/binary/",
-          kind: "method",
-          objectName: "BinaryWriter",
-          magicObjectCode: "BinaryWriter.#ensureBounds(sync)",
-        },
       });
     }
   }
 
   #checkDisposed(): void {
     if(this.#disposed) {
-      throw new DisposedException("BinaryWriter", {
-        sourceLocation: {
-          filename: "writer.ts",
-          parentPath: "core/protocol/binary/",
-          kind: "method",
-          objectName: "BinaryWriter",
-          magicObjectCode: "BinaryWriter.#checkDisposed(sync)",
-        },
-      });
+      throw new DisposedException("BinaryWriter");
     }
   }
 }

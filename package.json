@@ -25,7 +25,7 @@
     }
   },
   "scripts": {
-    "transpile-typescript": "tsc -p ./tsconfig.json && tsc -p ./tsconfig.cjs.js",
+    "transpile-typescript": "tsc -p ./tsconfig.json && tsc -p ./tsconfig.cjs.json",
     "remove-test-file": "rm -rf ./dist/test.js && rm -rf ./dist/test.d.ts",
     "test:node": "node --test",
     "run:test-file": "yarn transpile-typescript && clear && node ./dist/test.js"

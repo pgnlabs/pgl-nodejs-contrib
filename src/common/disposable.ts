@@ -4,8 +4,8 @@
 // from The Microsoft Corporation (licensed under MIT License).
 // See the original here: https://github.com/microsoft/vscode/blob/main/src/vs/base/common/lifecycle.ts
 
-import { DisposedException } from "./errors/disposed.exception.js";
-import { Exception } from "./errors/exception.js";
+import { DisposedException } from "../errors/disposed.exception.js";
+import { Exception } from "../errors/exception.js";
 
 
 export interface IDisposable {

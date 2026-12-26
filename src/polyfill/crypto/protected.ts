@@ -5,7 +5,7 @@ import { type CryptoValue, buffer, equalsConstantTime, zeroBuffer } from "./comm
 import { BinaryReader } from "../../protocol/binary/reader.js";
 import { DisposedException } from "../../errors/disposed.exception.js";
 import { Exception } from "../../errors/exception.js";
-import { type IDisposable } from "../../disposable.js";
+import { type IDisposable } from "../../common/disposable.js";
 import { Lazy } from "../../vendor/microsoft/vscode-lazy.js";
 
 
@@ -31,15 +31,7 @@ export class ProtectedValue implements IDisposable {
 
   #checkDisposed(): void {
     if(this.#disposed) {
-      throw new DisposedException("ProtectedValue", {
-        sourceLocation: {
-          filename: "protected.ts",
-          parentPath: "@pgnlabs/contrib/polyfill/crypto/",
-          kind: "method",
-          objectName: "ProtectedValue",
-          magicObjectCode: "ProtectedValue.#checkDisposed(sync)",
-        },
-      });
+      throw new DisposedException("ProtectedValue");
     }
   }
 }
@@ -60,12 +52,6 @@ function _unwrapOnDemand(value: CryptoValue, key: Lazy<CryptoValue>): (() => Uin
         throw new Exception("The given value don't appears to be a valid ProtectedValue", {
           code: "ER_MAGIC_NUMBER_MISMATCH",
           group: "RUNTIME",
-          sourceLocation: {
-            filename: "protected.ts",
-            parentPath: "@pgnlabs/contrib/polyfill/crypto/",
-            kind: "func",
-            objectName: "_unwrapOnDemand",
-          },
         });
       }
 

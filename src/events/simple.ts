@@ -4,7 +4,7 @@
 // from The Microsoft Corporation (licensed under MIT License).
 // See the original here: https://github.com/microsoft/vscode/blob/main/src/vs/base/common/event.ts
 
-import { Disposable, DisposableStore, type IDisposable, toDisposable } from "../disposable.js";
+import { Disposable, DisposableStore, type IDisposable, toDisposable } from "../common/disposable.js";
  
 
 export type EventListener<T, R = void> = (event: T) => R;

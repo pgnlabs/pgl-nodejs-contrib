@@ -52,13 +52,6 @@ export namespace Base64 {
         throw new Exception("The given value don't appear to be a safe base64-encoded string", {
           code: "ER_INVALID_VALUE",
           group: "RUNTIME",
-          sourceLocation: {
-            filename: "binary-util.ts",
-            parentPath: "@pgnlabs/contrib/polyfill/",
-            kind: "func",
-            objectName: "Base64",
-            magicObjectCode: "Base64.decode(sync)",
-          },
         });
       }
 
@@ -82,17 +75,10 @@ export namespace Base64 {
         const alphabet = (encoded.includes("-") || encoded.includes("_")) ? "base64url" : "base64";
         const u8 = fromB64.call(Uint8Array, encoded, { alphabet, lastChunkHandling: "loose" });
 
-        if(u8.toBase64({ alphabet, omitPadding: !padding }) !== encoded) {
+        if((u8 as unknown as Uint8ArrayWithEncoding).toBase64!({ alphabet, omitPadding: !padding }) !== encoded) {
           throw new Exception("The given value don't appear to be a safe base64-encoded string", {
             code: "ER_INVALID_VALUE",
             group: "RUNTIME",
-            sourceLocation: {
-              filename: "binary-util.ts",
-              parentPath: "@pgnlabs/contrib/polyfill/",
-              kind: "func",
-              objectName: "Base64",
-              magicObjectCode: "Base64.decode(sync)",
-            },
           });
         }
 
@@ -154,13 +140,6 @@ export namespace Base64 {
         throw new Exception(`Unexpected base64 character ${encoded[i]}`, {
           code: "ER_SYNTAX",
           group: "RUNTIME",
-          sourceLocation: {
-            filename: "binary-util.ts",
-            parentPath: "@pgnlabs/contrib/polyfill/",
-            kind: "func",
-            objectName: "Base64",
-            magicObjectCode: "Base64.decode(sync)",
-          },
         });
       }
     }
@@ -176,13 +155,6 @@ export namespace Base64 {
       throw new Exception("The given value don't appear to be a safe base64-encoded string", {
         code: "ER_INVALID_VALUE",
         group: "RUNTIME",
-        sourceLocation: {
-          filename: "binary-util.ts",
-          parentPath: "@pgnlabs/contrib/polyfill/",
-          kind: "func",
-          objectName: "Base64",
-          magicObjectCode: "Base64.decode(sync)",
-        },
       });
     }
 
@@ -293,13 +265,6 @@ export namespace Hex {
       throw new Exception(`Invalid Hex character at position ${position}`, {
         code: "ER_SYNTAX",
         group: "RUNTIME",
-        sourceLocation: {
-          filename: "binary-util.ts",
-          parentPath: "@pgnlabs/contrib/polyfill/",
-          kind: "func",
-          objectName: "Hex",
-          magicObjectCode: "Hex.decodeHexChar(sync)",
-        },
       });
     }
   }

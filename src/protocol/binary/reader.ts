@@ -3,7 +3,7 @@
 import { type CryptoValue, buffer } from "../../polyfill/crypto/common.js";
 import { DisposedException } from "../../errors/disposed.exception.js";
 import { Exception } from "../../errors/exception.js";
-import { type IDisposable } from "../../disposable.js";
+import { type IDisposable } from "../../common/disposable.js";
 import { Utf8 } from "../../polyfill/binary-util.js";
 import { protoInt64 } from "../../vendor/protobuf/proto-int64.js";
 
@@ -189,13 +189,6 @@ export class BinaryReader implements IReader, IDisposable {
     throw new Exception("Invalid unsigned 64-bits integer", {
       code: "ER_INVALID_TYPE",
       group: "VALIDATION",
-      sourceLocation: {
-        filename: "reader.ts",
-        parentPath: "core/protocol/binary/",
-        kind: "method",
-        objectName: "BinaryReader",
-        magicObjectCode: "BinaryReader.#readVarint64(sync)",
-      },
     });
   }
 
@@ -288,13 +281,6 @@ export class BinaryReader implements IReader, IDisposable {
       throw new Exception("Invalid unsigned 64-bits integer", {
         code: "ER_INVALID_TYPE",
         group: "VALIDATION",
-        sourceLocation: {
-          filename: "reader.ts",
-          parentPath: "core/protocol/binary/",
-          kind: "method",
-          objectName: "BinaryReader",
-          magicObjectCode: "BinaryReader.#readVarint64(sync)",
-        },
       });
     }
 
@@ -305,15 +291,7 @@ export class BinaryReader implements IReader, IDisposable {
 
   #checkDisposed(): void {
     if(this.#disposed) {
-      throw new DisposedException("BinaryReader", {
-        sourceLocation: {
-          filename: "reader.ts",
-          parentPath: "core/protocol/binary/",
-          kind: "method",
-          objectName: "BinaryReader",
-          magicObjectCode: "BinaryReader.#checkDisposed(sync)",
-        },
-      });
+      throw new DisposedException("BinaryReader");
     }
   }
 }

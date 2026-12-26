@@ -21,13 +21,6 @@ export abstract class Entity<T> {
       throw new Exception(`Invalid date serialization ${fmtObj("d", d)}`, {
         code: "ER_INVALID_VALUE",
         group: "RUNTIME",
-        sourceLocation: {
-          filename: "entity.ts",
-          parentPath: "domain/",
-          kind: "method",
-          objectName: "Entity",
-          magicObjectCode: "Entity._readDate(sync)",
-        },
       });
     }
 
