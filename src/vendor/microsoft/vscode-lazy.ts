@@ -1,6 +1,7 @@
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *  Licensed under the MIT License. See the License file and original code at link bellow.
+ *  https://github.com/microsoft/vscode/blob/5752945b2d8eb4caadb1b01aa3dfd02858643701/src/vs/base/common/lazy.ts
  *--------------------------------------------------------------------------------------------*/
 
 export class Lazy<T> {

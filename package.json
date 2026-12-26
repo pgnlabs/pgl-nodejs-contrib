@@ -1,10 +1,9 @@
 {
   "name": "@pgnlabs/contrib",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "license": "AGPL-3.0-only",
   "private": false,
   "author": "PGN Labs <tech@pgnlabsbr.net>",
-  "type": "module",
   "main": "index.js",
   "repository": {
     "type": "git",
@@ -13,8 +12,20 @@
   "engines": {
     "node": "^22.13.0 || >=23.5.0"
   },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    }
+  },
   "scripts": {
-    "transpile-typescript": "tsc -p ./tsconfig.json",
+    "transpile-typescript": "tsc -p ./tsconfig.json && tsc -p ./tsconfig.cjs.js",
     "remove-test-file": "rm -rf ./dist/test.js && rm -rf ./dist/test.d.ts",
     "test:node": "node --test",
     "run:test-file": "yarn transpile-typescript && clear && node ./dist/test.js"

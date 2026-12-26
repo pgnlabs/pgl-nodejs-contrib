@@ -1,8 +1,9 @@
 // Copyright (c) 2026 PGN Labs. All rights reserved.
 
-import { Assert } from "../../assertion.js";
+import { Assert } from "../../common/assertion.js";
 import { type BinaryLike } from "node:crypto";
 import { BinaryTextWire } from "./wire.js";
+import { DisposedException } from "../../errors/disposed.exception.js";
 import { Exception } from "../../errors/exception.js";
 import { type IDisposable } from "../../disposable.js";
 import { protoInt64 } from "../../vendor/protobuf/proto-int64.js";
@@ -319,9 +320,7 @@ export class BinaryWriter implements IWriter, IDisposable {
 
   #checkDisposed(): void {
     if(this.#disposed) {
-      throw new Exception("Current instance has already been disposed", {
-        code: "ER_INVALID_STATE",
-        group: "RUNTIME",
+      throw new DisposedException("BinaryWriter", {
         sourceLocation: {
           filename: "writer.ts",
           parentPath: "core/protocol/binary/",

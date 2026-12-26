@@ -1,7 +1,7 @@
 // Copyright (c) 2026 PGN Labs. All rights reserved.
 
 import { Exception } from "../errors/exception.js";
-import { fmtObj } from "../util.js";
+import { fmtObj } from "../common/util.js";
 import { randomUUIDv7 } from "node:crypto";
 
 
@@ -40,7 +40,7 @@ export abstract class Entity<T> {
     protected readonly _props: T,
     _id?: string | null // eslint-disable-line comma-dangle
   ) {
-    this._id = _id?.trim() ?? randomUUIDv7();
+    this._id = _id?.trim() ?? randomUUIDv7().replace(/-/g, "");
   }
 
   public get id(): string {
@@ -57,3 +57,4 @@ export abstract class Entity<T> {
     return other._id === this._id;
   }
 }
+

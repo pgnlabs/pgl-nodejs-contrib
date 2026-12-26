@@ -2,7 +2,7 @@
 
 import { type BinaryLike } from "node:crypto";
 import { Exception } from "../../errors/exception.js";
-import { fmtObj } from "../../util.js";
+import { fmtObj } from "../../common/util.js";
 
 
 const tags = {

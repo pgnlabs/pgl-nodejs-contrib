@@ -1,20 +1,21 @@
 // Copyright (c) 2026 PGN Labs. All rights reserved.
 
-import { BinaryLike } from "node:crypto";
-import { BinaryTextWire } from "./wire.js";
+import { type CryptoValue, buffer } from "../../polyfill/crypto/common.js";
+import { DisposedException } from "../../errors/disposed.exception.js";
 import { Exception } from "../../errors/exception.js";
 import { type IDisposable } from "../../disposable.js";
+import { Utf8 } from "../../polyfill/binary-util.js";
 import { protoInt64 } from "../../vendor/protobuf/proto-int64.js";
 
 
 export interface IReader {
-  read(): Buffer;
-  read(length: number): Buffer;
+  read(): Uint8Array;
+  read(length: number): Uint8Array;
 }
 
 
 export type BinaryReaderInitOptions = {
-  stringEncoding?: BufferEncoding;
+  stringEncoding?: "utf8" | "base64" | "base64url" | "hex";
 };
 
 export class BinaryReader implements IReader, IDisposable {
@@ -22,11 +23,11 @@ export class BinaryReader implements IReader, IDisposable {
 
   #cursor: number;
   #disposed: boolean;
-  #buffer: Buffer;
-  #stack: { buffer: Buffer; end: number }[];
+  #buffer: Uint8Array;
+  #stack: { buffer: Uint8Array; end: number }[];
 
-  public constructor( data: BinaryLike, init?: BinaryReaderInitOptions ) {
-    this.#buffer = BinaryTextWire.asBuffer(data, init?.stringEncoding);
+  public constructor( data: CryptoValue ) {
+    this.#buffer = buffer(data);
     this.#originalLen = this.#buffer.length;
     this.#cursor = 0;
     
@@ -74,7 +75,7 @@ export class BinaryReader implements IReader, IDisposable {
     return this;
   }
 
-  public read(length?: number): Buffer {
+  public read(length?: number): Uint8Array {
     this.#checkDisposed();
     length ??= this.remaining;
 
@@ -204,12 +205,12 @@ export class BinaryReader implements IReader, IDisposable {
     return protoInt64.uDec(lo, hi);
   }
 
-  public bytes(): Buffer {
+  public bytes(): Uint8Array {
     return this.read(this.uint32());
   }
 
   public string(): string {
-    return this.bytes().toString("utf8");
+    return Utf8.decode(this.bytes());
   }
 
   public skip(length: number): this {
@@ -217,7 +218,7 @@ export class BinaryReader implements IReader, IDisposable {
     return this;
   }
 
-  public peek(length?: number): Buffer {
+  public peek(length?: number): Uint8Array {
     this.#checkDisposed();
     length ??= this.remaining;
 
@@ -304,9 +305,7 @@ export class BinaryReader implements IReader, IDisposable {
 
   #checkDisposed(): void {
     if(this.#disposed) {
-      throw new Exception("Current instance has already been disposed", {
-        code: "ER_INVALID_STATE",
-        group: "RUNTIME",
+      throw new DisposedException("BinaryReader", {
         sourceLocation: {
           filename: "reader.ts",
           parentPath: "core/protocol/binary/",

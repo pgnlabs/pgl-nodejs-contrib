@@ -1,13 +1,12 @@
 // Copyright (c) 2026 PGN Labs. All rights reserved.
 
 import { ERROR_CODE, Errno } from "./codes.js";
-import { ERROR_GROUP, type IErrorLocationInfo } from "./common.js";
+import { ERROR_GROUP } from "./common.js";
 
 
 export type ExceptionInitOptions = {
   group?: keyof typeof ERROR_GROUP;
   code?: number | keyof typeof ERROR_CODE;
-  sourceLocation?: IErrorLocationInfo;
 };
 
 export class Exception extends Error {

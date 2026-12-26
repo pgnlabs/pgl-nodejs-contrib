@@ -1,0 +1,359 @@
+/**
+ * A small, standalone event/disposable implementation inspired by the public
+ * contracts and lifecycle semantics of VS Code's event system.
+ *
+ * No VS Code imports or runtime dependencies are required.
+ */
+
+export interface IDisposable {
+  dispose(): void;
+}
+
+export type EventListener<T> = (event: T) => unknown;
+export type ErrorHandler = (error: unknown) => void;
+
+/**
+ * Events are subscription functions. Consumers can subscribe, but cannot fire
+ * the event. The returned disposable removes that specific subscription.
+ */
+export interface Event<T> {
+  (
+    listener: EventListener<T>,
+    thisArgs?: unknown,
+    disposables?: IDisposable[] | DisposableStore,
+  ): IDisposable;
+}
+
+const defaultErrorHandler: ErrorHandler = (error) => {
+  // Keep a failing listener from preventing other listeners from running.
+  console.error('[events] Unhandled listener/disposal error:', error);
+};
+
+function reportError(error: unknown, handler: ErrorHandler = defaultErrorHandler): void {
+  try {
+    handler(error);
+  } catch (handlerError) {
+    // An error reporter must not break event delivery or cleanup either.
+    try {
+      defaultErrorHandler(handlerError);
+      defaultErrorHandler(error);
+    } catch {
+      // There is nowhere useful left to report an error.
+    }
+  }
+}
+
+export const DisposableNone: IDisposable = Object.freeze({
+  dispose(): void {
+    // Intentionally empty.
+  },
+});
+
+/** Wraps a cleanup function and guarantees it runs at most once. */
+export function toDisposable(cleanup: () => void): IDisposable {
+  let disposed = false;
+
+  return {
+    dispose(): void {
+      if (disposed) {
+        return;
+      }
+
+      // Set this before running cleanup so recursive dispose() is harmless.
+      disposed = true;
+      cleanup();
+    },
+  };
+}
+
+/**
+ * Owns a group of disposables. Disposing the store disposes its children;
+ * adding to an already-disposed store immediately disposes the new child.
+ */
+export class DisposableStore implements IDisposable {
+  private readonly items = new Set<IDisposable>();
+  private disposed = false;
+
+  constructor(private readonly onDisposeError: ErrorHandler = defaultErrorHandler) {}
+
+  get isDisposed(): boolean {
+    return this.disposed;
+  }
+
+  get size(): number {
+    return this.items.size;
+  }
+
+  add<T extends IDisposable>(item: T): T {
+    if ((item as IDisposable) === this) {
+      throw new Error('A DisposableStore cannot contain itself.');
+    }
+
+    if (item === DisposableNone) {
+      return item;
+    }
+
+    if (this.disposed) {
+      this.disposeOne(item);
+    } else {
+      this.items.add(item);
+    }
+
+    return item;
+  }
+
+  /** Removes an item without disposing it. */
+  delete(item: IDisposable): boolean {
+    return this.items.delete(item);
+  }
+
+  /** Removes and disposes an item, if it is currently owned by this store. */
+  deleteAndDispose(item: IDisposable): void {
+    if (this.items.delete(item)) {
+      this.disposeOne(item);
+    }
+  }
+
+  /** Disposes all current children but keeps the store reusable. */
+  clear(): void {
+    // Drain in batches so children registered during cleanup are also cleaned.
+    // Reverse order gives stack-like teardown semantics.
+    while (this.items.size > 0) {
+      const batch = [...this.items];
+      this.items.clear();
+
+      for (let index = batch.length - 1; index >= 0; index--) {
+        this.disposeOne(batch[index]);
+      }
+    }
+  }
+
+  dispose(): void {
+    if (this.disposed) {
+      return;
+    }
+
+    this.disposed = true;
+    this.clear();
+  }
+
+  private disposeOne(item: IDisposable): void {
+    try {
+      item.dispose();
+    } catch (error) {
+      reportError(error, this.onDisposeError);
+    }
+  }
+}
+
+/** Base class for objects that own subscriptions or other disposable state. */
+export abstract class Disposable implements IDisposable {
+  private readonly store = new DisposableStore();
+
+  protected _register<T extends IDisposable>(item: T): T {
+    return this.store.add(item);
+  }
+
+  dispose(): void {
+    this.store.dispose();
+  }
+}
+
+export namespace Event {
+  /** A permanently silent event. */
+  export const None: Event<never> = () => DisposableNone;
+}
+
+export interface EmitterOptions {
+  /** Called immediately before the first subscription is registered. */
+  onWillAddFirstListener?: () => void;
+  /** Called after the first subscription is registered. */
+  onDidAddFirstListener?: () => void;
+  /** Called after every subscription is registered. */
+  onDidAddListener?: () => void;
+  /** Called after the final active subscription is removed. */
+  onDidRemoveLastListener?: () => void;
+  /** Called when a listener throws. Defaults to console.error. */
+  onListenerError?: ErrorHandler;
+}
+
+interface ListenerEntry<T> {
+  readonly callback: EventListener<T>;
+  active: boolean;
+}
+
+interface PendingDelivery<T> {
+  readonly value: T;
+  /** Snapshot taken when fire() is called. */
+  readonly listeners: readonly ListenerEntry<T>[];
+}
+
+/**
+ * Owns an event and exposes a read-only Event<T> subscription surface.
+ *
+ * Dispatch rules:
+ * - delivery is synchronous;
+ * - listeners are called in subscription order;
+ * - listeners added during a delivery do not receive that delivery;
+ * - listeners removed before their turn are skipped;
+ * - re-entrant fire() calls are queued until the current delivery completes;
+ * - a listener exception is reported and does not stop other listeners.
+ */
+export class Emitter<T> implements IDisposable {
+  private readonly listeners = new Set<ListenerEntry<T>>();
+  private readonly deliveryQueue: PendingDelivery<T>[] = [];
+  private isDispatching = false;
+  private disposed = false;
+
+  readonly event: Event<T> = (listener, thisArgs, disposables) =>
+    this.subscribe(listener, thisArgs, disposables);
+
+  constructor(private readonly options: EmitterOptions = {}) {}
+
+  get listenerCount(): number {
+    return this.listeners.size;
+  }
+
+  get isDisposed(): boolean {
+    return this.disposed;
+  }
+
+  hasListeners(): boolean {
+    return this.listeners.size > 0;
+  }
+
+  /** Fires an event. This is intentionally not part of the Event<T> contract. */
+  fire(value: T): void {
+    if (this.disposed || this.listeners.size === 0) {
+      return;
+    }
+
+    this.deliveryQueue.push({
+      value,
+      listeners: [...this.listeners],
+    });
+
+    if (this.isDispatching) {
+      return;
+    }
+
+    this.isDispatching = true;
+
+    try {
+      while (this.deliveryQueue.length > 0 && !this.disposed) {
+        const delivery = this.deliveryQueue.shift()!;
+
+        for (const entry of delivery.listeners) {
+          if (this.disposed) {
+            break;
+          }
+
+          // A prior listener may have unsubscribed this listener.
+          if (!entry.active) {
+            continue;
+          }
+
+          try {
+            entry.callback(delivery.value);
+          } catch (error) {
+            reportError(error, this.options.onListenerError);
+          }
+        }
+      }
+    } finally {
+      this.isDispatching = false;
+
+      if (this.disposed) {
+        this.deliveryQueue.length = 0;
+      }
+    }
+  }
+
+  dispose(): void {
+    if (this.disposed) {
+      return;
+    }
+
+    this.disposed = true;
+    const hadListeners = this.listeners.size > 0;
+
+    for (const entry of this.listeners) {
+      entry.active = false;
+    }
+
+    this.listeners.clear();
+    this.deliveryQueue.length = 0;
+
+    if (hadListeners) {
+      this.invokeLifecycleHook(this.options.onDidRemoveLastListener);
+    }
+  }
+
+  private subscribe(
+    listener: EventListener<T>,
+    thisArgs?: unknown,
+    disposables?: IDisposable[] | DisposableStore,
+  ): IDisposable {
+    if (this.disposed) {
+      return DisposableNone;
+    }
+
+    const wasEmpty = this.listeners.size === 0;
+
+    if (wasEmpty) {
+      this.invokeLifecycleHook(this.options.onWillAddFirstListener);
+
+      // The hook is user-provided and may have disposed this emitter.
+      if (this.disposed) {
+        return DisposableNone;
+      }
+    }
+
+    const callback = thisArgs === undefined || thisArgs === null
+      ? listener
+      : listener.bind(thisArgs);
+
+    const entry: ListenerEntry<T> = { callback, active: true };
+    this.listeners.add(entry);
+
+    if (wasEmpty) {
+      this.invokeLifecycleHook(this.options.onDidAddFirstListener);
+    }
+    this.invokeLifecycleHook(this.options.onDidAddListener);
+
+    const subscription = toDisposable(() => this.unsubscribe(entry));
+
+    if (Array.isArray(disposables)) {
+      disposables.push(subscription);
+    } else if (disposables) {
+      disposables.add(subscription);
+    }
+
+    return subscription;
+  }
+
+  private unsubscribe(entry: ListenerEntry<T>): void {
+    if (!entry.active) {
+      return;
+    }
+
+    entry.active = false;
+    this.listeners.delete(entry);
+
+    if (this.listeners.size === 0) {
+      this.invokeLifecycleHook(this.options.onDidRemoveLastListener);
+    }
+  }
+
+  private invokeLifecycleHook(hook: (() => void) | undefined): void {
+    if (!hook) {
+      return;
+    }
+
+    try {
+      hook();
+    } catch (error) {
+      reportError(error, this.options.onListenerError);
+    }
+  }
+}

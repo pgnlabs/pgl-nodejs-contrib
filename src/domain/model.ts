@@ -1,7 +1,8 @@
 // Copyright (c) 2026 PGN Labs. All rights reserved.
 
-import type { Dict, JsonValue } from "../types.js";
+import type { Dict, JsonValue } from "../common/types.js";
 import { createLocationObj, createLocationPaths } from "../errors/common.js";
+import { DisposedException } from "../errors/disposed.exception.js";
 import { Entity } from "./entity.js";
 import { Exception } from "../errors/exception.js";
 import { type IDisposable } from "../disposable.js";
@@ -158,9 +159,7 @@ export abstract class Model<
 
   protected _checkDisposed(): void {
     if(this._state.disposed) {
-      throw new Exception("Current instance has already been disposed", {
-        code: "ER_INVALID_STATE",
-        group: "RUNTIME",
+      throw new DisposedException("Model", {
         sourceLocation: {
           ...createLocationObj("method", "Model._checkDisposed(sync)"),
           ...errorLoc,

@@ -6,6 +6,8 @@ export type LooseAutocomplete<T extends string | number | symbol> = T | Omit<str
 
 export type JsonValue = string | number | boolean | null;
 
+export type FunctionType<TArgs extends unknown[] = [], TReturn = void> = (...args: TArgs) => TReturn;
+
 export type Dict<T> = {
   [key: string]: T;
 };
@@ -40,7 +42,7 @@ export namespace WebApp {
 
     readonly "x-vercel-proxied-for": string | undefined;
 
-    readonly isInTorSubnt: boolean;
+    readonly isInTorSubnet: boolean;
     readonly isRequestFromCloudflare: boolean;
   }
 }

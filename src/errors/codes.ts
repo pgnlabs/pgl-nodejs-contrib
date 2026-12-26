@@ -1,6 +1,6 @@
 // Copyright (c) 2026 PGN Labs. All rights reserved.
 
-import { Assert } from "../assertion.js";
+import { Assert } from "../common/assertion.js";
 
 export enum ERROR_CODE {
   ER_UNKNOWN = 2,
@@ -15,6 +15,10 @@ export enum ERROR_CODE {
   ER_OUT_OF_BOUNDS = 11,
   ER_CIRCULAR_REF = 12,
   ER_MISSING_ARGUMENT = 13,
+  ER_SYNTAX = 14,
+  ER_MAGIC_NUMBER_MISMATCH = 15,
+  ER_CANCELED = 16,
+  ER_RANGE = 17,
 }
 
 export class Errno {
