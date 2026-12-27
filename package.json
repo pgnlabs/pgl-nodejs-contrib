@@ -1,10 +1,13 @@
 {
   "name": "@pgnlabs/contrib",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "AGPL-3.0-only",
   "private": false,
   "author": "PGN Labs <tech@pgnlabsbr.net>",
-  "main": "index.js",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
   "repository": {
     "type": "git",
     "url": "https://github.com/pgnlabs/pgl-nodejs-contrib"
@@ -24,6 +27,7 @@
       }
     }
   },
+  "files": ["dist"],
   "scripts": {
     "transpile-typescript": "tsc -p ./tsconfig.json && tsc -p ./tsconfig.cjs.json",
     "remove-test-file": "rm -rf ./dist/test.js && rm -rf ./dist/test.d.ts",
@@ -31,14 +35,6 @@
     "run:test-file": "yarn transpile-typescript && clear && node ./dist/test.js"
   },
   "devDependencies": {
-    "@babel/cli": "^8.0.4",
-    "@babel/core": "^8.0.1",
-    "@babel/node": "^8.0.1",
-    "@babel/plugin-transform-class-properties": "^8.0.1",
-    "@babel/plugin-transform-private-methods": "^8.0.1",
-    "@babel/plugin-transform-typescript": "^8.0.1",
-    "@babel/preset-env": "^8.0.2",
-    "@babel/preset-typescript": "^8.0.1",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "eslint": "^10.8.0",
