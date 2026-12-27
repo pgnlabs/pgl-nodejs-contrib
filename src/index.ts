@@ -1,4 +1,5 @@
 export * from "./common/assertion.js";
+export * from "./common/cancellation.js";
 export * from "./common/char-code.js";
 export * from "./common/counter.js";
 export * from "./common/disposable.js";
