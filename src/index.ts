@@ -23,6 +23,11 @@ export * from "./inet/ip-tools.js";
 
 export * from "./log/common.js";
 
+export * from "./polyfill/crypto/common.js";
+export * from "./polyfill/crypto/engine.js";
+export * from "./polyfill/crypto/protected.js";
+export * from "./polyfill/binary-util.js";
+
 export * from "./protocol/binary/reader.js";
 export * from "./protocol/binary/writer.js";
 export * from "./protocol/binary/wire.js";

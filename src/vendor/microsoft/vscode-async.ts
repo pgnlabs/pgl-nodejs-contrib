@@ -102,7 +102,7 @@ export class DeferredPromise<T> {
   }
 
   public cancel() {
-    return this.error(new Exception(undefined, { code: "ER_CANCELED" }));
+    return this.error(new Exception(undefined, { code: "ER_CANCELLED" }));
   }
 }
 
